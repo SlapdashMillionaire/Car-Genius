@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garage run</title>
+<meta name="claude:search" content="A car trivia and learning game in rounds of 10. Players name and find car parts to fill in a cutaway muscle car on a blueprint, learn what parts do, and climb pit crew ranks with maintenance questions. Points, streak bonuses, daily streaks, levels, unlockable paint colors and a list of misses to replay. Looks like a blue blueprint with a bright 1970s style coupe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Racing+Sans+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--blue:light-dark(#0b4fa8,#07306a);--deep:light-dark(#083b80,#051f47);--bg:light-dark(#ffffff,#0a1526);--card:light-dark(#ffffff,#13233b);--ink:light-dark(#0e1b2c,#eef4fc);--soft:light-dark(#4d5b6e,#a9bad0);--line:light-dark(#c3d2e6,#2b4266);--tint:light-dark(#e4eefb,#1a3155);--hot:#d23c00;--hotx:light-dark(#c03700,#ff9466);--good:light-dark(#14733c,#5fdc95);--goodbg:light-dark(#dff5e7,#123d27);--bad:light-dark(#b3261e,#ff9a8c);--badbg:light-dark(#fde6e2,#4a1d1a);--paint:#f2541b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.15;margin:0}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--blue);background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:24px 24px;color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px}
+.top h1{font:400 clamp(32px,9vw,46px)/1 "Racing Sans One",Barlow,sans-serif}
+.day{text-align:right;font-size:14px;line-height:1.25;color:#dbe8fb}
+.day b{display:block;color:#fff;font-size:20px}
+.lv{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+.lv b{font-size:18px;white-space:nowrap}
+.meter{flex:1;height:10px;border-radius:9px;background:#ffffff33;overflow:hidden}
+.meter i,.prog i{display:block;height:100%;background:#ffb400;border-radius:9px;transition:width .3s}
+.pic{max-width:900px;margin:0 auto;padding:6px 0 0}
+.pic svg{display:block;width:100%;height:auto}
+.cap{padding-bottom:14px;text-align:center;font-size:15px;color:#dbe8fb}
+/* car parts: 0 blueprint, 1 primer, 2 finished */
+.p *{stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.s0 *{fill:transparent;stroke:#ffffffa6;stroke-dasharray:5 4}
+.s1 *{fill:#aebccb;stroke:#0d2039}
+.s2 *{fill:var(--c);stroke:#0d2039}
+.s2 .d{fill:#0d2039}.s2 .w{fill:#f4f7fa}
+.p .ln{fill:none!important;stroke-width:5}
+.s0 .ln{stroke-width:2.5}.s1 .ln{stroke:#aebccb}.s2 .ln{stroke:var(--c)}
+.s0 .d,.s0 .w{stroke:#ffffff70}
+.glow *{fill:#ffe04a!important;stroke:#0d2039!important;stroke-dasharray:none!important}
+.glow .ln{fill:none!important;stroke:#ffe04a!important;stroke-width:7}
+.glow{animation:gl 1s ease-in-out infinite alternate}
+@keyframes gl{from{opacity:1}to{opacity:.55}}
+.shell{fill:#ffffff14;stroke:#fff;stroke-width:2.5}
+.tap .p{cursor:pointer}
+</style>
+<style>
+main.wrap{padding-top:18px;padding-bottom:48px}
+.secs{display:grid;gap:10px;margin-top:14px}
+.sec{display:block;width:100%;text-align:left;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
+.sec strong{display:flex;justify-content:space-between;gap:10px;font-size:20px;line-height:1.2}
+.sec strong span{color:var(--hotx);white-space:nowrap}
+.sec small{display:block;font-size:15px;color:var(--soft);margin:3px 0 9px}
+.prog{height:8px;border-radius:9px;background:var(--tint);overflow:hidden}
+.prog i{background:var(--hot)}
+.btn{display:block;width:100%;min-height:54px;margin-top:12px;padding:10px 14px;border:2px solid var(--hot);border-radius:14px;background:var(--hot);color:#fff;font-size:19px;font-weight:700}
+.btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.back{min-height:44px;padding:0 14px 0 0;border:0;background:none;color:#fff;font-weight:700;font-size:16px}
+h2.t{font-size:26px;margin-bottom:4px}
+.soft{color:var(--soft);margin:0 0 10px}
+.seg{display:flex;justify-content:center;gap:8px;padding:8px 16px 14px}
+.seg button{min-height:44px;padding:0 16px;border:2px solid #ffffff80;border-radius:99px;background:none;color:#fff;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:#083b80}
+.info{padding:12px 14px;border-radius:12px;background:var(--tint);margin:0 0 12px}
+.info b{display:block;font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:44px;padding:4px 13px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-size:15px;font-weight:600}
+.chips .k1{background:var(--tint)}.chips .k2{border-color:var(--hot);background:var(--hot);color:#fff}
+h3{font-size:19px;margin:24px 0 6px}
+.lad{list-style:none;margin:0;padding:0}
+.lad li{display:flex;justify-content:space-between;padding:9px 12px;border-radius:10px;color:var(--soft)}
+.lad .on{color:var(--ink);font-weight:600}
+.lad .now{background:var(--hot);color:#fff;font-weight:700}
+.paints{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.paints button{width:60px;padding:0;border:0;background:none;font-size:13px;line-height:1.2}
+.paints i{display:block;width:46px;height:46px;margin:0 auto 4px;border-radius:50%;border:3px solid var(--line)}
+.paints [aria-pressed=true] i{outline:3px solid var(--hot);outline-offset:2px}
+.paints :disabled{color:var(--soft)}.paints :disabled i{opacity:.3}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;color:var(--soft);margin-bottom:8px}
+.bar b{color:var(--ink);font-size:20px}.bar .st b{color:var(--hotx)}
+.tag{display:inline-block;margin:14px 0 6px;padding:3px 11px;border-radius:99px;background:var(--tint);font-size:14px;font-weight:700}
+.q{font-size:clamp(22px,5.6vw,28px);margin-bottom:14px}
+.opts{display:grid;gap:9px}
+.opts.abcd{grid-template-columns:repeat(4,1fr)}
+.abcd .opt{text-align:center;font-size:24px;font-weight:700}
+.opt{min-height:54px;padding:10px 15px;border-radius:13px;border:2px solid var(--line);background:var(--card);text-align:left;font-size:18px;line-height:1.3;font-weight:600}
+.opt:active{transform:scale(.98)}
+.opt.right{border-color:var(--good);background:var(--goodbg);animation:pop .35s}
+.opt.wrong{border-color:var(--bad);background:var(--badbg);animation:shake .3s}
+.opt.dim{opacity:.5}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.why{margin-top:12px;padding:13px 15px;border-radius:13px;background:var(--goodbg)}
+.why.no{background:var(--badbg)}.why b{display:block;font-size:19px}
+.frame{border-radius:14px;overflow:hidden}
+.big{text-align:center}.big .n{font:400 68px/1 "Racing Sans One",Barlow,sans-serif;color:var(--hotx)}
+.big h2{margin:6px 0 2px}
+.win{margin-top:10px;padding:12px 15px;border-radius:13px;background:#ffb400;color:#1d1400;font-weight:700;animation:pop .5s}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{padding:11px 14px;border:2px solid var(--line);border-radius:12px;font-size:16px}
+.list span{display:block;color:var(--good);font-weight:700}
+textarea{width:100%;height:84px;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--soft);margin:18px 0 0}
+</style>
+<div id="app"></div>
+
+<script>
+{
+// ---------- Parts: id, name, color, anchor x, y, kind (x = body panel, m = mechanical), where, what, shapes ----------
+const PARTS=[
+["quarter","Rear quarter panel","var(--paint)",280,170,"x","Behind the door, wrapped around the rear wheel","The big body panel over the rear wheel. It's usually welded on, so rust here is a big repair.",'<path d="M58 150Q60 140 110 138L325 130V240H227A52 52 0 0 0 123 240L66 236Q54 200 58 150Z"/>'],
+["door","Door","var(--paint)",400,170,"x","Between the front fender and the rear quarter panel","Classic 2-door coupes have extra long, heavy doors. Sagging hinges are common on old ones.",'<path d="M329 130H486V240H329Z"/><path class="d" d="M345 152h24v6h-24z"/>'],
+["fender","Front fender","var(--paint)",560,160,"x","Between the door and the headlight, over the front wheel","The panel over the front wheel. It's usually bolted on, so it's easier to swap than a quarter panel.",'<path d="M490 132L742 140Q764 150 762 190L758 232 697 240A52 52 0 0 0 593 240H490Z"/>'],
+["hood","Hood","var(--paint)",620,130,"x","On top of the car, covering the engine bay","It covers the engine bay. A hood scoop can feed cool outside air to the engine.",'<path d="M490 130L530 126 548 114H600L612 126Q690 128 744 138L742 145 490 137Z"/>'],
+["trunk","Trunk lid","var(--paint)",130,134,"x","On top of the tail, behind the rear window","Also called a deck lid. It covers the trunk, where the spare tire usually lives.",'<path d="M64 140Q110 131 196 122L192 134 66 148Z"/>'],
+["spoiler","Rear spoiler","var(--paint)",68,122,"x","Sitting on top of the back edge of the car","It 'spoils' messy airflow to cut lift. Less lift means the rear tires stay planted at speed.",'<path d="M44 112L104 120 102 127 84 129 82 136 70 137 72 129 44 121Z"/>'],
+["windshield","Windshield","#9fd8f5",450,98,"x","Between the hood and the front of the roof","Laminated glass: two layers with plastic between, so it cracks but holds together.",'<path d="M476 130L408 71 420 69 490 130Z"/>'],
+["rocker","Rocker panel","#3b4a5c",400,245,"x","Along the bottom of the car, below the door","The strip under the doors. A classic rust spot, since road salt and water collect there.",'<path d="M231 240H589V250H231Z"/>'],
+["grille","Grille","#1f2b3a",760,192,"x","In the center of the nose, in front of the radiator","It lets air into the radiator while blocking bigger junk from the road.",'<path d="M752 176H765V216H752Z"/><path class="w" d="M752 188h13v3h-13zM752 200h13v3h-13z"/>'],
+["headlight","Headlight","#fff3b0",752,158,"x","At the front corners of the nose","Lights the road and helps others see you. Cloudy plastic lenses can often be polished.",'<ellipse cx="752" cy="160" rx="8" ry="12"/>'],
+["tire","Tire","#1d232b",175,238,"m","On the outside of the wheel, touching the road","The only part of the car that touches the road. All grip comes through it.",'<path fill-rule="evenodd" d="M131 238a44 44 0 1 0 88 0a44 44 0 1 0-88 0ZM146 238a29 29 0 1 0 58 0a29 29 0 1 0-58 0Z"/><path fill-rule="evenodd" d="M601 238a44 44 0 1 0 88 0a44 44 0 1 0-88 0ZM616 238a29 29 0 1 0 58 0a29 29 0 1 0-58 0Z"/>'],
+["rotor","Brake rotor","#c5cdd6",645,238,"m","Inside the wheel, spinning with it","A metal disc that spins with the wheel. The brake pads squeeze it to slow you down.",'<circle cx="645" cy="238" r="23"/><circle class="d" cx="645" cy="238" r="7"/>'],
+["caliper","Brake caliper","#e0261c",668,226,"m","Clamped over the edge of the brake rotor","The clamp that squeezes the brake pads onto the rotor. Often painted red on performance cars.",'<path d="M653 212Q674 218 672 242L660 243Q661 228 648 223Z"/>'],
+["shock","Shock absorber","#ffb400",175,166,"m","Between the body and the rear axle","It stops the springs from bouncing over and over after a bump.",'<path d="M168 146h14v20h-14z"/><path class="d" d="M172 166h6v20h-6z"/>'],
+["spring","Coil spring","#38b6ff",630,164,"m","Above the front wheel, holding up the front of the car","It holds up the car's weight and soaks up bumps.",'<path class="ln" d="M620 146L642 151 620 157 642 163 620 169 642 175 620 181 642 186"/>'],
+["engine","Engine block","#e4e9ee",545,205,"m","In the engine bay, between the radiator and the transmission","The heavy metal core of the engine. The cylinders and pistons are inside it.",'<path d="M504 170H592V226H504Z"/><path class="d" d="M512 205h72v4h-72zM512 214h72v4h-72z"/>'],
+["plugs","Spark plugs","#ffe04a",522,184,"m","Screwed into the cylinder heads, one or more per cylinder","They make the spark that lights the air and fuel in each cylinder.",'<path d="M512 178h9v18h-9zM531 178h9v18h-9zM550 178h9v18h-9zM569 178h9v18h-9z"/>'],
+["air","Air filter","#3fc1a5",548,155,"m","On top of the engine, where air comes in","It keeps dirt out of the engine. On old V8s it sits in a round housing on the carburetor.",'<path d="M516 147H580V160H516Z"/><path class="w" d="M524 143h48v5h-48z"/><path class="d" d="M536 160h24v9h-24z"/>'],
+["pan","Oil pan","#7c5cc4",545,240,"m","Bolted to the very bottom of the engine","It holds the engine oil. The drain plug you open for an oil change is here.",'<path d="M508 227H588L578 247H526Z"/>'],
+["radiator","Radiator","#6f8296",727,190,"m","Right behind the grille","Hot coolant flows through it, and air passing by carries the heat away.",'<path d="M719 154H735V228H719Z"/><path class="d" d="M723 164h8v3h-8zM723 178h8v3h-8zM723 192h8v3h-8zM723 206h8v3h-8z"/>'],
+["battery","Battery","#26323f",685,166,"m","In the engine bay on most cars, a box with two terminals","It powers the starter motor. Some cars hide it in the trunk for better balance.",'<path d="M664 156H704V180H664Z"/><path class="w" d="M669 150h7v6h-7zM692 150h7v6h-7z"/>'],
+["alt","Alternator","#b9a27a",606,172,"m","On the front of the engine, spun by a belt","It makes electricity while the engine runs and recharges the battery.",'<circle cx="605" cy="172" r="11"/><circle class="d" cx="605" cy="172" r="4"/>'],
+["master","Brake master cylinder","#ff8fb1",500,152,"m","On the firewall, right in front of the brake pedal","It turns the push of your foot into fluid pressure that works the brakes.",'<path d="M489 150H510V160H489Z"/><path class="w" d="M493 142h13v8h-13z"/>'],
+["trans","Transmission","#8fa6bd",455,202,"m","Bolted to the back of the engine","It changes gears, trading engine speed for pulling power.",'<path d="M502 176L478 186H418V220H478L502 226Z"/>'],
+["shaft","Driveshaft","#dfe6ec",330,206,"m","Running down the middle of the car, from the transmission to the rear axle","A spinning tube that carries power to the rear axle on rear-wheel-drive cars.",'<path d="M254 202H418V211H254Z"/>'],
+["diff","Differential","#5aa469",238,207,"m","In the middle of the rear axle on a rear-wheel-drive car","It sends power to both wheels but lets them turn at different speeds in a corner.",'<circle cx="238" cy="207" r="17"/><circle class="d" cx="238" cy="207" r="6"/>'],
+["tank","Fuel tank","#c9862b",97,202,"m","Under the trunk at the back of many classic coupes","It stores the gas. Many modern cars put it ahead of the rear axle for crash safety.",'<path d="M74 184H121V218Q98 224 74 218Z"/>'],
+["muffler","Muffler","#9aa7b4",290,261,"m","In the exhaust pipe, under the back half of the car","It quiets the exhaust. Swapping it is how a lot of muscle cars get louder.",'<path d="M254 253H326V269H254Z"/><path d="M60 257H128V264H60Z"/>'],
+["cat","Catalytic converter","#d9b98a",430,261,"m","In the exhaust pipe, between the engine and the muffler","It turns harmful exhaust gases into less harmful ones. Early '70s muscle cars didn't have one yet.",'<path d="M326 258H400V264H326ZM400 258L410 253H450L460 258V264L450 269H410L400 264ZM460 258H512V264H460Z"/>'],
+["belt","Drive belt","#ff7ad1",600,204,"m","Looped around pulleys on the front of the engine","It uses the engine's spin to drive things like the alternator and water pump.",'<path class="ln" d="M595 176V212Q600 221 606 212L612 184"/>']
+];
+const PM=Object.fromEntries(PARTS.map(p=>[p[0],p]));
+
+// ---------- Questions: id, question, right, wrong, wrong, wrong, why ----------
+const TOPICS={
+run:["job","How an engine makes power"],
+move:["job","Power, grip and handling"],
+f1:["job","F1 and muscle cars"],
+tires:["fix","Tires"],
+fluids:["fix","Oil and fluids"],
+brakes:["fix","Brakes"],
+lights:["fix","Warning lights"],
+diy:["fix","Hands-on work"]};
+const QS={
+run:[
+["r1","What are the four strokes of an engine, in order?","Intake, compression, power, exhaust","Power, intake, exhaust, compression","Intake, exhaust, power, compression","Compression, intake, power, exhaust","Mechanics remember it as suck, squeeze, bang, blow."],
+["r2","What does a piston do?","Slides up and down in a cylinder","Spins the cooling fan by itself","Pumps gas out of the fuel tank","Opens and closes the valves","Burning fuel shoves it down. That push is where power starts."],
+["r3","What does the crankshaft do?","Turns up-and-down motion into spinning","Turns spinning motion into electricity","Holds the engine oil under pressure","Mixes the air and fuel together","Same idea as your legs turning bike pedals."],
+["r4","What does the camshaft do?","Opens the valves at the right time","Pushes the pistons down on every stroke","Cranks the engine to start it","Cools the cylinder walls","A hotter cam is why some muscle cars have that lumpy idle."],
+["r5","What does a turbocharger use to spin?","Exhaust gas","A belt from the engine","The car's battery","Air from the grille","It recycles exhaust flow to pack more air into the engine."],
+["r6","How is a supercharger different from a turbo?","The engine drives it, often by belt","It runs on leftover exhaust gas","It only works on diesel engines","It cools air and adds no pressure","That's why it hits right away, with almost no lag."],
+["r7","What does an intercooler do?","Cools air squeezed by a turbo","Cools the engine oil at idle","Keeps the cabin cold in summer","Chills fuel before it burns","Cooler air is denser, so it carries more oxygen."],
+["r8","What does a carburetor do on an old muscle car?","Mixes air and fuel for the engine","Filters dirt out of the engine oil","Boosts air pressure above normal","Sends spark to each cylinder","Fuel injection took over this job on newer cars."],
+["r9","What does the starter motor do?","Spins the engine until it runs by itself","Charges the battery while you drive","Sends power to the rear wheels at launch","Keeps the engine from stalling","It uses a big burst of battery power for a few seconds."],
+["r10","What does a thermostat do in an engine?","Controls when coolant goes to the radiator","Sets the temperature inside the cabin","Shuts off the engine if it gets too hot","Measures how hot the exhaust is","It stays closed until warm so the engine heats up fast."],
+["r11","What does the water pump do?","Keeps coolant moving through the engine","Sprays water on the windshield","Drains any water that gets in the fuel tank","Pushes oil up to the valves","If it quits, the engine can overheat fast."],
+["r12","What does a timing belt or chain do?","Keeps the crankshaft and camshaft in sync","Spins the alternator and the A/C compressor","Tells you when service is due","Controls how fast the wheels turn","On some engines, a snapped one lets pistons hit valves."]],
+move:[
+["m1","What's the difference between horsepower and torque?","Torque is twist. Horsepower is how fast it works.","Torque is top speed. Horsepower is braking.","They're two names for the exact same thing.","Horsepower is twist. Torque is the size of the engine.","Horsepower = torque × RPM ÷ 5,252."],
+["m2","What does the clutch do in a manual car?","Disconnects the engine from the transmission","Locks both rear wheels together","Slows the car down when you lift off the gas","Adds power when you press it down","Push the pedal, power disconnects, and you can shift."],
+["m3","Why does a car need a differential?","Outside wheels travel farther in a turn","Inside wheels need to carry more weight","The engine can only turn one way","Tires wear out at different speeds","So the two wheels have to be able to spin at different speeds."],
+["m4","What does a limited-slip differential do?","Helps power reach both drive wheels","Limits how fast the car can go","Stops the tires from ever slipping","Turns rear-wheel drive into all-wheel drive","Chevy sold one called Positraction. It's how you get two black stripes."],
+["m5","What does RWD mean?","The engine powers the rear wheels","The engine is in the rear","The rear wheels do the steering","The car only has rear brakes","Classic Mustangs and Camaros are RWD with the engine up front."],
+["m6","What is understeer?","The front slides and the car goes wide","The rear slides out and the car spins","The steering wheel turns too easily","The car drifts because of low speed","Common in front-wheel-drive cars pushed too fast into a turn."],
+["m7","What is oversteer?","The rear tires lose grip and slide out","The front tires lose grip and push wide","All four tires lock under braking","The driver turns the wheel too slowly","Drifting is oversteer on purpose."],
+["m8","What does downforce do?","Pushes the tires harder into the road","Makes the car lighter at high speed","Lifts the nose to cut drag","Lowers engine temperature","More grip in corners, without the extra weight."],
+["m9","What does an anti-roll (sway) bar do?","Cuts down body lean in corners","Protects you if the car flips","Stops the car from rolling downhill","Keeps the wheels from spinning","A roll cage is the thing for flips."],
+["m10","What does ABS stop from happening?","Wheels locking up when you brake hard","Brake pads wearing out faster than normal","Tires spinning when you launch","The parking brake sticking on","Rolling tires can still steer. Locked ones mostly can't."],
+["m11","In low gear, a car has...","More pull, less top speed","Less pull, more top speed","More pull and more top speed","The same pull as every gear","Like an easy gear on a bike: great for starting."],
+["m12","What does traction control do?","Cuts wheelspin when you speed up","Adds air to low tires","Keeps you centered in the lane","Makes the tires stickier","It cuts power or brakes a spinning wheel."]],
+f1:[
+["f1","What kind of engine does a current F1 car use?","1.6-liter turbo hybrid V6","3.0-liter V10","2.4-liter V8","5.0-liter supercharged V8","The V10 and V8 eras ended in 2005 and 2013."],
+["f2","What replaced DRS in F1 for 2026?","Front and rear wings that both move","A bigger engine used only for overtaking","Softer tires for passing","A second rear wing","It's called active aero. Drivers can use it on set straights even with no car ahead."],
+["f3","Which hybrid part did F1 drop for 2026?","MGU-H, which used exhaust heat","MGU-K, which recovers brake energy","The battery pack","The turbocharger","The H stood for heat. It was complex and expensive."],
+["f4","What does the MGU-K do in an F1 car?","Turns braking energy into electricity","Turns exhaust heat into extra fuel to burn","Moves the front and rear wings","Changes gears automatically","K is for kinetic. It then gives that power back as a boost."],
+["f5","What are F1 brake discs made of?","Carbon","Cast iron","Aluminum","Titanium","They need to be very hot to work well. Street cars mostly use iron."],
+["f6","Why do F1 dry tires have no tread?","More rubber touches the track","It makes them last a full season","It clears water out faster","It makes them quieter","They're called slicks. In rain, teams switch to grooved tires."],
+["f7","Why isn't refueling part of F1 pit stops?","It's been banned since 2010","The cars run on batteries only","Races are too short to need gas","It happens only on the last lap","So a stop is mostly tires, and good ones take 2 to 3 seconds."],
+["f8","What does a front jack operator do in a pit stop?","Lifts the nose so tires can come off","Loosens the wheel nuts with a gun","Holds the new tire ready","Signals the driver to leave","About 20 people work on one car at once."],
+["f9","A Chevy 350 V8: what does 350 mean?","Size in cubic inches","Horsepower","Top speed in km/h","Engine weight in pounds","That's about 5.7 liters. Size is the total volume of the cylinders."],
+["f10","What does V8 mean?","Eight cylinders in a V shape","Eight valves per cylinder","Eighth version of the engine","Eight gears in the transmission","Two rows of four, sharing one crankshaft."],
+["f11","Why did many muscle cars lose power in the early 1970s?","Emissions rules and lower compression","Tires got too wide to spin","Steel became too heavy","V8 engines were made illegal for a few years","The way horsepower was rated changed too, so numbers dropped even more on paper."],
+["f12","Mustangs and Camaros started a class called...","Pony cars","Kei cars","Hot hatches","Grand tourers","Named after the Mustang, which launched in 1964."]],
+tires:[
+["t1","How often should you check tire pressure?","At least once a month","Once a year","Only when a tire looks flat","Every oil change is enough","Tires lose air slowly, and a low one can look normal."],
+["t2","Where do you find the right pressure for your car?","Sticker on the driver's door area","The biggest number printed on the tire","The gas cap","It's 50 psi on every car","The number on the tire's side is its maximum, not your target."],
+["t3","When should you measure tire pressure?","When tires are cold, before driving","Right after a long drive on the highway","Only while the engine is running","Right after hard braking","Cold means parked about 3 hours. Driving heats the air and raises the reading."],
+["t4","At what tread depth is a tire considered worn out?","2/32 inch","8/32 inch","10/32 inch","1 inch","That's NHTSA's number. Grip in rain gets worse well before that."],
+["t5","Penny test: you can see the top of Lincoln's head. What now?","The tread is too low. Replace the tire.","The tread is fine for at least another year.","The tire has too much air in it.","The tire just needs to be rotated.","Put him in head down. If the tread doesn't reach his head, it's worn out."],
+["t6","Why rotate your tires?","So all four wear evenly","So they hold more air","So the car goes faster","So the brakes last longer","Front and rear tires do different jobs. Many cars call for it every 5,000 to 8,000 miles."],
+["t7","A tire is worn on both outer edges, but not the middle. Likely cause?","Not enough air","Too much air","Bad spark plugs","Old engine oil","Low tires sag, so the edges carry the weight."],
+["t8","A tire is worn down the middle only. Likely cause?","Too much air","Not enough air","Worn brake pads","A bent antenna","Overfilled tires bulge, so the center does all the work."],
+["t9","The car pulls to one side and a tire is worn on one edge. Likely cause?","Bad wheel alignment","Low engine oil","A weak battery","A dirty air filter","Check pressure first, since that's free. Potholes can knock alignment out."],
+["t10","You see a bubble on the side of a tire. What does it mean?","It's damaged inside and could blow out","It has a little too much air, so let some out","It's normal on new tires","It just needs to be balanced","Don't drive on it if you can help it. It can't be patched."],
+["t11","The steering wheel shakes at highway speed. A common cause?","A wheel is out of balance","The gas tank is too full","The battery is weak","The coolant is old","Small weights on the rim fix it."],
+["t12","What usually happens to tire pressure when it gets cold out?","It drops","It rises","It stays exactly the same","It doubles","About 1 psi for every 10°F. That's why the light comes on in fall."]],
+fluids:[
+["o1","What does engine oil do?","Cuts friction between moving parts","Burns with the gas to make more power","Keeps the battery charged","Cleans the exhaust","It also carries away heat and dirt."],
+["o2","What happens if an engine runs out of oil?","Metal parts grind and can seize","It just gets a little louder","The car switches to backup oil","Gas mileage gets better","It can wreck an engine in minutes. A quart costs a lot less."],
+["o3","How often should you change the oil?","Whatever the owner's manual says","Exactly every 1,000 miles","Only when the engine gets loud","Every time you buy gas","Many newer cars go 5,000 to 10,000 miles. Older ones often need it sooner."],
+["o4","In 5W-30 oil, what does the W stand for?","Winter","Weight","Wear","Water","The 5W part is how it flows cold. The 30 is thickness when hot."],
+["o5","How do you check oil with a dipstick?","Pull, wipe, dip again, then read","Pull it out once and read it","Read it with the engine revving","Pour oil in until it overflows","Park level with the engine off. The first pull is smeared, so don't trust it."],
+["o6","Can you put in too much oil?","Yes, it can foam and cause damage","No, extra oil always helps","No, the extra just burns off safely","Yes, but only on a diesel","Add a little, wait, check again."],
+["o7","The oil looks like a chocolate milkshake. What might that mean?","Coolant is leaking into the oil","The oil is brand new","The oil is extra high quality","The air filter is too clean","Could be a blown head gasket. Don't drive it until it's checked."],
+["o8","Why should you never open a radiator cap on a hot engine?","Boiling coolant can spray out and burn you","The coolant will freeze","The coolant will freeze and crack the engine","It turns the engine off","It's under pressure. Let it cool completely first."],
+["o9","What does coolant (antifreeze) do besides cooling?","Fights freezing, boiling and rust","Makes the engine burn less gas","Cleans the fuel injectors","Lubricates the pistons","Plain water freezes, and ice can crack an engine block."],
+["o10","A sweet smell and a colorful puddle under the car. Likely leak?","Coolant","Washer fluid","Gasoline","Plain water from the A/C","Clean it up. Antifreeze tastes sweet and is poisonous to pets."],
+["o11","A clear water drip under the car on a hot day with the A/C on?","Normal. It's water from the A/C.","The engine is about to overheat.","The gas tank has a hole.","The brakes are leaking.","Same as a cold glass sweating in summer."],
+["o12","What do you do with used motor oil?","Take it to a store that recycles it","Pour it down a storm drain with lots of water","Dump it in the trash","Bury it in the yard","Many auto parts stores take it free. It pollutes water badly."]],
+brakes:[
+["b1","A high squeal when you brake often means...","The pads are getting thin","The brakes are brand new and perfect","The tires have too much air","The engine needs oil","Many pads have a metal tab that squeals on purpose as a warning."],
+["b2","You hear metal grinding when you brake. What's likely going on?","Pads are gone and metal hits the rotor","The pads are just warming up like normal","The brake fluid is too fresh","The parking brake is too strong","Stopping gets worse, and now you need rotors too. Get it fixed now."],
+["b3","What makes the brakes work when you press the pedal?","Pressure in the brake fluid","Air blown from the engine","A chain to each wheel","The battery's voltage alone","Fluid doesn't squish, so your push goes straight to the calipers."],
+["b4","The brake pedal feels soft and sinks. What should you do?","Don't drive it. Get it checked.","Drive faster to warm the brakes.","Add engine oil and drive on.","Ignore it if the car still stops.","It can mean a leak or air in the lines. Brakes could fail."],
+["b5","Why does old brake fluid need changing?","It soaks up water over time","It turns into gasoline","It gets too thin to see","It makes the pads thicker","Water lowers its boiling point, so hard braking can turn the pedal mushy."],
+["b6","The pedal pulses when you brake normally. Common cause?","Uneven rotors","Low tire pressure","A dirty air filter","A loose gas cap","In a panic stop, though, pulsing is just ABS doing its job."],
+["b7","ABS is buzzing under your foot in a hard stop. What do you do?","Keep pressing hard and steer","Pump the pedal fast","Let off the brake right away","Pull the key out","ABS pumps the brakes for you, much faster than a foot can."],
+["b8","Brake pads should be replaced...","In pairs, both sides of an axle","One wheel at a time, as each wears out","Only on the driver's side","Only with the tires","New pads on one side only can make the car pull."],
+["b9","You just put in new brake pads. What must you do before driving?","Pump the pedal until it's firm","Spray oil on the rotors","Drain all the brake fluid","Drive fast, then brake hard to test them","The first presses may do nothing while the pistons move out. Do it parked."],
+["b10","What happens if oil or grease gets on brake pads?","The brakes lose grip","The brakes get stronger","The pads last longer","Nothing at all","Keep greasy fingers off pads and rotors. Brake cleaner is for rotors."],
+["b11","The brake fluid is low. What are two likely reasons?","Worn pads or a leak","Cold air or old gas","New tires or a wash","Loud music or a weak battery","Fluid doesn't get used up. Find out why before you top it off."],
+["b12","What is brake fade?","Brakes get weaker from too much heat","Brakes get stronger the longer you drive","Paint on the calipers wears off","The brake lights get dim","On a long downhill, use a lower gear to help. Race cars use cooling ducts."]],
+lights:[
+["l1","The check engine light is flashing. What should you do?","Ease off, pull over safely, engine off","Finish the trip, then look at it","Speed up to clear the light","Tighten the gas cap and keep on driving","It usually means a bad misfire, which can ruin the catalytic converter."],
+["l2","The check engine light is on, but steady. What should you do?","Get the code read soon","Leave the car on the road and walk","Ignore it for good","Replace the engine","It could be as small as a loose gas cap. If the car runs badly, stop driving it."],
+["l3","The red oil can light comes on while driving. What do you do?","Stop safely and turn the engine off","Drive home, then add oil","Rev the engine to build pressure","Keep going until the next oil change","It means low oil pressure, and damage can start almost right away."],
+["l4","The temperature gauge is in the red. What do you do?","Pull over, engine off, let it cool","Open the radiator cap right away","Keep driving to get more airflow","Pour ice water on the engine","Overheating can warp metal parts. Never open the cap hot."],
+["l5","The battery light comes on while driving. What does it usually mean?","The car isn't charging the battery","The battery has too much charge in it","The radio is too loud","The battery is brand new","Often the alternator or its belt. You may have only a short time before it dies."],
+["l6","A yellow horseshoe shape with an exclamation point means...","Low tire pressure","Low gas or a leak","Icy road ahead","Door is open","Check all four with a gauge. It's a cross-section of a tire."],
+["l7","In general, what does a red warning light mean compared to yellow?","Red is urgent. Yellow is check it soon.","Yellow is urgent. Red is only information.","They mean the same thing.","Red means the car is working well.","Exception: a flashing yellow check engine light is urgent too."],
+["l8","The red brake light stays on. What's the first easy thing to check?","The parking brake is fully off","The gas tank is full","The headlights are off","The tires are the right size","If it's off and the light stays on, don't drive. It can mean low fluid."],
+["l9","Only the yellow ABS light is on. What does that usually mean?","Normal brakes work, but ABS may not","The brakes don't work at all right now","The brake pads are brand new","The parking brake is on","Wheels could lock in a hard stop, so get it checked."],
+["l10","The airbag light stays on. Why does that matter?","Airbags may not work in a crash","The airbags are about to be cleaned","The seats are too far back","The A/C needs more air","Don't poke around airbags yourself. That's a pro job."],
+["l11","Lights all come on when you turn the key, then go out. What is it?","A normal bulb and system check","A sign the car is about to die","A dead battery","A blown engine","A light that never comes on may have a dead bulb, which hides real warnings."],
+["l12","What does an OBD-II scanner do?","Reads trouble codes from the car","Refills the engine oil","Tests how hard the brakes grip","Tracks how fast you drive to school","US cars have had the port since 1996. A code is a clue, not a full answer."]],
+diy:[
+["d1","Before you get under a lifted car, what has to be holding it up?","Jack stands on solid, level ground","Just the jack, as long as it's a good one","A stack of bricks","A friend holding the bumper","Jacks can slip or leak down. This rule keeps people alive."],
+["d2","Changing a tire: when do you first loosen the lug nuts?","While the tire is still on the ground","After the car is lifted and the tire spins","After the wheel comes off","You never loosen them","The ground keeps the wheel from spinning. Just crack them loose, don't remove them."],
+["d3","What pattern do you tighten lug nuts in?","A star, crossing back and forth","A circle, one after the next","Only the top ones","Any order, as tight as you can","It pulls the wheel on flat and even."],
+["d4","What tool tightens lug nuts to the exact right amount?","Torque wrench","Pliers","Impact gun on full","Adjustable wrench","Too loose, the wheel can come off. Too tight, studs can snap."],
+["d5","Jump-starting: where does the last black clamp go?","Bare metal on the dead car, away from battery","The negative post on the dead car's battery","The dead battery's positive post","The good car's bumper","Batteries can give off explosive gas, and the last clamp can spark."],
+["d6","When you disconnect a battery, which cable comes off first?","Negative (black)","Positive (red)","Both together","It never matters","If your wrench touches metal on the positive side, it could short. Negative first prevents that."],
+["d7","Why never run a car in a closed garage?","Exhaust has a gas that can kill you","It wastes gas and drains the car's battery","It makes the paint fade","It overheats the tires","Carbon monoxide has no smell or color. Open the door and roll the car out."],
+["d8","Changing oil: what do you do to the new filter's rubber ring?","Wipe on a thin coat of clean oil","Pull it off and throw it away","Glue it to the engine","Dry it with a hair dryer","It helps it seal. Check that the old ring came off too, or it will leak."],
+["d9","After an oil change, what's the last thing you do?","Start it, check for leaks, recheck the level","Drive 100 miles, then look underneath for drips","Pour in two extra quarts for luck","Loosen the drain plug a bit","The new filter fills up, so the level often drops a little."],
+["d10","Which way do you turn most bolts to loosen them?","Counterclockwise","Clockwise","Push straight in","Either way works","Righty tighty, lefty loosey."],
+["d11","What does a dirty engine air filter do?","Chokes the airflow the engine needs","Makes the engine run cooler","Lets in more air than a clean one","Charges the battery faster","It's one of the easiest first jobs. Many cars need no tools or just a screwdriver."],
+["d12","Before you jack up a car, what do you do to the wheels staying down?","Block them so the car can't roll","Take the air out of them","Spray them with water","Turn them all the way to the left","Use level ground, set the parking brake, and lift only at the jack points in the manual."]]
+};
+const QM={};for(const t in QS)for(const q of QS[t])QM[q[0]]=[t,...q];
+const ALL={job:[],fix:[]};for(const id in QM)ALL[TOPICS[QM[id][0]][0]].push(id);
+const RANKS=[["Garage Rookie",0],["Tire Carrier",80],["Jack Operator",220],["Wheel Gunner",420],["Car Chief",700],["Race Engineer",1050],["Crew Chief",1500]];
+const PAINTS=[["Orange","#f2541b",1],["Red","#d81e2c",2],["Yellow","#ffc81a",3],["Plum","#8a3fc0",4],["White","#eef2f5",5],["Lime","#8fd32a",6],["Black","#27303b",8],["Pink","#ff4fa0",10]];
+const YES=["Nailed it.","Locked in.","Yep, that's it.","Clean.","Full send."];
+const NO=["Close. Here's the fix:","Good one to learn:","Not quite. Remember:","This goes on your list:"];
+
+// ---------- Saved progress ----------
+const KEY="garageRun1";
+const fresh=()=>({v:1,pts:0,rk:0,parts:{},ok:{},miss:[],streak:0,last:0,spares:1,best:0,rounds:0,paint:0});
+const num=(x,m=1e7)=>Math.max(0,Math.min(m,Math.floor(Number(x))||0));
+const known=id=>typeof id==="string"&&(Object.hasOwn(QM,id)||(id.startsWith("p:")&&Object.hasOwn(PM,id.slice(2))));
+function clean(d){
+  const o=fresh();if(!d||typeof d!=="object")return o;
+  for(const k of["pts","rk","streak","last","best","rounds"])o[k]=num(d[k]);
+  o.spares=d.spares===undefined?1:num(d.spares,2);o.paint=num(d.paint,PAINTS.length-1);
+  for(const k in d.parts||{})if(Object.hasOwn(PM,k))o.parts[k]=num(d.parts[k],2);
+  for(const k in d.ok||{})if(Object.hasOwn(QM,k))o.ok[k]=num(d.ok[k],99);
+  if(Array.isArray(d.miss))o.miss=[...new Set(d.miss.filter(known))];
+  return o;
+}
+let canSave=true,D,S={screen:"home"};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));localStorage.setItem(KEY+"cur",JSON.stringify(S.screen==="play"?S:S.keep||null));canSave=true}catch(e){canSave=false}};
+D=clean(read(KEY));
+const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const liveStreak=()=>today()-D.last-1>D.spares?0:D.streak;
+function countDay(){
+  const t=today(),gap=t-D.last;if(gap<=0&&D.streak)return "";
+  let m="";
+  if(D.streak&&gap===1)D.streak++;
+  else if(D.streak&&gap-1<=D.spares){D.spares-=gap-1;D.streak++;m=`Used ${gap-1} spare tire${gap>2?"s":""} to save your streak.`}
+  else D.streak=1;
+  D.last=t;
+  if(D.streak%5===0&&D.spares<2){D.spares++;m+=` ${D.streak}-day streak. You earned a spare tire.`}
+  return m.trim();
+}
+const need=l=>60*l*(l-1);
+const level=(p=D.pts)=>{let l=1;while(need(l+1)<=p)l++;return l};
+const rank=(p=D.rk)=>{let i=0;while(RANKS[i+1]&&RANKS[i+1][1]<=p)i++;return i};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const built=()=>PARTS.filter(p=>D.parts[p[0]]>0).length;
+const painted=()=>PARTS.filter(p=>D.parts[p[0]]>1).length;
+
+// ---------- The car ----------
+const VIEWS={all:"34 50 742 242",front:"404 60 372 226",rear:"34 60 372 226"};
+function car({glow,marks,view="all",tap,blank}={}){
+  const g=PARTS.map(p=>`<g class="p s${blank?0:D.parts[p[0]]||0}${glow===p[0]?" glow":""}" data-part="${p[0]}" style="--c:${p[2]}">${p[8]}</g>`);
+  if(glow)g.push(g[PARTS.findIndex(p=>p[0]===glow)]);
+  const mk=(marks||[]).map((id,i)=>`<g><circle cx="${PM[id][3]}" cy="${PM[id][4]}" r="21" fill="#fff" stroke="#0d2039" stroke-width="3"/><text x="${PM[id][3]}" y="${PM[id][4]+10}" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="29" fill="#0d2039">${"ABCD"[i]}</text></g>`).join("");
+  return `<svg viewBox="${VIEWS[view]}" class="${tap?"tap":""}" role="img" aria-label="Cutaway side view of a classic coupe, front of the car on the right">
+  <path d="M34 283H776" stroke="#ffffff80" stroke-width="2"/>
+  <path class="shell" d="M58 150Q60 140 110 138Q230 70 325 66H405Q425 68 490 130L742 140Q764 150 762 190L758 232 697 240A52 52 0 0 0 593 240H227A52 52 0 0 0 123 240L66 236Q54 200 58 150Z"/>
+  ${!blank&&D.parts.quarter>1&&D.parts.door>1?`<path fill="var(--paint)" d="M110 138Q230 70 325 66H405L420 69 408 71 476 130Z"/>`:""}<path d="M205 130Q270 82 328 79H396Q406 80 462 128Z" fill="${!blank&&D.parts.quarter>1&&D.parts.door>1?"#5d8fc4":"#9fd8f540"}" stroke="#ffffffb0" stroke-width="2"/><path d="M329 79V130" stroke="#ffffffb0" stroke-width="3"/>
+  ${g.join("")}
+  <g fill="none" stroke="#fff" stroke-width="2"><circle cx="175" cy="238" r="44"/><circle cx="645" cy="238" r="44"/><circle cx="175" cy="238" r="29"/><circle cx="645" cy="238" r="29"/></g>
+  <g fill="#ffffffcc"><circle cx="175" cy="238" r="6"/></g>${mk}</svg>`;
+}
+
+// ---------- Building a round ----------
+const far=(a,b)=>Math.hypot(PM[a][3]-PM[b][3],PM[a][4]-PM[b][4])>50;
+function partQ(id){
+  const p=PM[id],n=D.parts[id]||0,miss=D.miss.includes("p:"+id);
+  const base={id:"p:"+id,tag:"Car parts",why:`${p[6]}. ${p[7]}`};
+  if(n===0||miss){
+    const others=shuffle(PARTS.filter(x=>x[0]!==id&&x[5]===p[5])).slice(0,3).map(x=>x[1]);
+    const o=shuffle([p[1],...others]);
+    return{...base,q:"Which part is glowing?",o,a:o.indexOf(p[1]),pic:{glow:id,view:p[3]>404?"front":"rear"},say:p[1]};
+  }
+  if(p[5]==="m"){
+    const m=[id];for(const x of shuffle(PARTS)){if(m.length<4&&x[5]==="m"&&m.every(y=>y!==x[0]&&far(y,x[0])))m.push(x[0])}
+    const s=m.slice().sort((a,b)=>PM[a][3]-PM[b][3]);
+    return{...base,q:`Find it: which marker is on the ${p[1].toLowerCase()}?`,o:s.map((_,i)=>"ABCD"[i]),a:s.indexOf(id),pic:{marks:s,blank:true},say:p[1]};
+  }
+  const o=shuffle([p[6],...shuffle(PARTS.filter(x=>x[0]!==id&&x[5]==="x")).slice(0,3).map(x=>x[6])]);
+  return{...base,q:`Where is the ${p[1].toLowerCase()}?`,o,a:o.indexOf(p[6]),why:p[7],say:p[6]};
+}
+function textQ(id){const q=QM[id],o=shuffle(q.slice(3,7));return{id,tag:TOPICS[q[0]][1],q:q[2],o,a:o.indexOf(q[3]),why:q[7],say:q[3]}}
+const make=id=>id.startsWith("p:")?partQ(id.slice(2)):textQ(id);
+// Order: a few misses first, then things he hasn't gotten right yet, then review.
+function pick(ids,n=10){
+  const score=id=>id.startsWith("p:")?(D.parts[id.slice(2)]||0):(D.ok[id]||0);
+  const miss=shuffle(ids.filter(i=>D.miss.includes(i))).slice(0,3);
+  const rest=shuffle(ids.filter(i=>!miss.includes(i))).sort((a,b)=>score(a)-score(b));
+  return shuffle([...miss,...rest].slice(0,n));
+}
+const partIds=PARTS.map(p=>"p:"+p[0]);
+function pool(m){
+  if(m==="parts")return pick(partIds);
+  if(m==="miss")return shuffle(D.miss).slice(0,10);
+  if(m==="mix")return shuffle([...pick(partIds,4),...pick(ALL.job,3),...pick(ALL.fix,3)]);
+  if(m==="job"||m==="fix")return pick(ALL[m]);
+  return pick(QS[m].map(q=>q[0]));
+}
+function start(mode,ids){
+  ids=ids||pool(mode);if(!ids.length)return;
+  S={screen:"play",mode,qs:ids.map(make),i:0,score:0,pts:0,streak:0,picked:null,wrong:[],msg:"",from:{lv:level(),rk:rank(),built:built(),painted:painted()}};
+  store();show();
+}
+
+// ---------- Screens ----------
+const app=document.getElementById("app");
+const pct=(a,b)=>Math.min(100,Math.round(a/b*100));
+const done=k=>ALL[k].filter(i=>D.ok[i]).length;
+function hero(back){
+  const l=level(),a=need(l),b=need(l+1),s=liveStreak();
+  return `<div class="wrap">${back?`<button class="back" data-go="home">‹ Garage</button>`:`<div class="top"><h1>Garage Run</h1><div class="day"><b>${s} day${s===1?"":"s"}</b>streak · ${D.spares} spare${D.spares===1?"":"s"}</div></div>
+  <div class="lv"><b>Level ${l}</b><div class="meter"><i style="width:${pct(D.pts-a,b-a)}%"></i></div><span>${b-D.pts} to go</span></div>`}</div>`;
+}
+const rankBar=()=>{const r=rank(),n=RANKS[r+1];return n?pct(D.rk-RANKS[r][1],n[1]-RANKS[r][1]):100};
+const secBtn=(go,t,r,d,w)=>`<button class="sec" data-go="${go}"><strong>${t}<span>${r}</span></strong><small>${d}</small><div class="prog"><i style="width:${w}%"></i></div></button>`;
+const V={
+home(){
+  const keep=S.keep;
+  return `<div class="hero">${hero()}<div class="pic">${car({tap:true})}</div><p class="cap wrap" style="margin:0 auto">${painted()===PARTS.length?"Build complete. Every part is on.":`${built()} of ${PARTS.length} parts on the car`}</p></div>
+  <main class="wrap">
+  ${keep?`<button class="btn" data-do="resume">Finish your round (${keep.i+1} of ${keep.qs.length})</button>`:`<button class="btn" data-play="mix" style="margin-top:0">${D.last===today()?"Play a mixed round":"Start today's round"}</button>`}
+  <div class="secs">
+  ${secBtn("parts","Build the car",`${built()}/${PARTS.length}`,"Name it and find it to bolt it on",pct(built()+painted(),PARTS.length*2))}
+  ${secBtn("job","What parts do",`${done("job")}/${ALL.job.length}`,"Engines, grip, F1 and muscle cars",pct(done("job"),ALL.job.length))}
+  ${secBtn("fix","Pit crew",RANKS[rank()][0],"Maintenance, and why it matters",rankBar())}
+  </div>
+  <button class="btn alt" data-play="miss"${D.miss.length?"":" disabled"}>My misses (${D.miss.length})</button>
+  <button class="btn alt" data-go="more">Paint, stats and backup</button>
+  ${canSave?"":`<p class="note">This browser isn't letting the game save. Private Browsing can cause that. Use the backup code before you close it.</p>`}
+  </main>`},
+parts(){
+  const p=S.part&&PM[S.part],n=p?D.parts[p[0]]||0:0,v=S.view||"all";
+  return `<div class="hero">${hero(1)}<div class="pic">${car({tap:true,view:v,glow:S.part})}</div>
+  <div class="seg">${[["rear","Rear"],["all","Whole car"],["front","Front"]].map(([k,t])=>`<button data-view="${k}" aria-pressed="${k===v}">${t}</button>`).join("")}</div></div>
+  <main class="wrap">
+  ${p?`<div class="info" aria-live="polite"><b>${n?p[1]:"Not on the car yet"}</b>${n?`${p[6]}. ${p[7]}`:"Get it right in a round to unlock it."}</div>`:""}
+  <h2 class="t">Build the car</h2><p class="soft">Get a part right once and it goes on in gray primer. Get it right again and it's finished in color.</p>
+  <button class="btn" data-play="parts">Start a round</button>
+  <h3>${painted()} of ${PARTS.length} finished</h3>
+  <div class="chips">${PARTS.filter(p=>D.parts[p[0]]).map(p=>`<button class="k${D.parts[p[0]]}" data-part="${p[0]}">${p[1]}</button>`).join("")||`<p class="soft">Parts you unlock show up here.</p>`}</div>
+  </main>`},
+job(){return `<div class="hero">${hero(1)}</div><main class="wrap"><h2 class="t">What parts do</h2><p class="soft">${done("job")} of ${ALL.job.length} questions answered right at least once.</p>
+  <button class="btn" data-play="job">Mix them all</button>${topics("job")}</main>`},
+fix(){const r=rank(),n=RANKS[r+1];return `<div class="hero">${hero(1)}</div><main class="wrap"><h2 class="t">${RANKS[r][0]}</h2>
+  <p class="soft">${n?`${n[1]-D.rk} more maintenance points to make ${n[0]}.`:"Top of the ladder. It's your crew now."}</p><div class="prog"><i style="width:${rankBar()}%"></i></div>
+  <button class="btn" data-play="fix">Mix them all</button>${topics("fix")}
+  <h3>The ladder</h3><ol class="lad">${RANKS.map((x,i)=>`<li class="${i===r?"now":i<r?"on":""}"><span>${x[0]}</span><span>${x[1]} pts</span></li>`).reverse().join("")}</ol>
+  <p class="note">Cars differ. When the owner's manual says something else, go with the manual.</p></main>`},
+more(){const l=level();return `<div class="hero">${hero(1)}<div class="pic">${car()}</div></div><main class="wrap"><h2 class="t">Paint</h2><p class="soft">Level up to unlock colors. They show on finished body panels.</p>
+  <div class="paints">${PAINTS.map((p,i)=>`<button data-paint="${i}" aria-pressed="${i===D.paint}"${p[2]>l?" disabled":""}><i style="background:${p[1]}"></i>${p[2]>l?`Level ${p[2]}`:p[0]}</button>`).join("")}</div>
+  <h3>Stats</h3><ul class="list"><li>${D.pts} total points</li><li>${D.rounds} rounds finished</li><li>${D.best} points in your best round</li></ul>
+  <h3>Day streak</h3><p class="soft">Finish one round a day. Miss a day and a spare tire saves the streak. You start with 1, earn 1 every 5 days, and can hold 2.</p>
+  <h3>Backup code</h3><p class="soft">Progress saves by itself on this phone. Safari can clear it if you don't open the game for about a week, so text yourself this code now and then.</p>
+  <button class="btn alt" data-do="copy">Copy my backup code</button>
+  <textarea id="code" readonly aria-label="Your backup code" style="margin-top:10px">${encode()}</textarea>
+  <h3>Restore from a code</h3><textarea id="paste" aria-label="Paste a backup code" placeholder="Paste a code here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <button class="btn alt" data-do="check">Check this code</button><div id="res" aria-live="polite"></div></main>`},
+play(){
+  const q=S.qs[S.i],n=S.qs.length,p=S.picked,w=D.parts[(q.id||"").slice(2)];
+  const cls=k=>p===null?"":k===q.a?" right":k===p?" wrong":" dim";
+  const abcd=!!(q.pic&&q.pic.marks);
+  return `<div class="hero"><div class="wrap"><button class="back" data-do="quit">‹ Save and exit</button></div></div>
+  <main class="wrap" style="padding-top:12px"><div class="bar"><span>${S.i+1} of ${n}</span><span><b>${S.pts}</b> pts</span><span class="st">Streak <b>${S.streak}</b></span></div>
+  <div class="prog"><i style="width:${(S.i+(p===null?0:1))/n*100}%"></i></div>
+  <span class="tag">${q.tag}</span><h2 class="q">${q.q}</h2>
+  ${q.pic?`<div class="hero frame" style="margin-bottom:12px">${car(p===null?q.pic:{...q.pic,glow:q.id.slice(2),blank:false})}</div>`:""}
+  <div class="opts${abcd?" abcd":""}">${q.o.map((t,k)=>`<button class="opt${cls(k)}" data-k="${k}">${t}</button>`).join("")}</div>
+  ${p===null?"":`<div class="why${p===q.a?"":" no"}" role="status"><b>${S.msg}</b>${p===q.a?"":`Answer: ${abcd?"ABCD"[q.a]:q.say}. `}${q.why}</div>
+  <button class="btn" id="next">${S.i+1<n?"Next":"See my score"}</button>`}</main>`},
+end(){
+  const n=S.qs.length,r=S.score/n,wins=S.wins;
+  const h=r>=.9?"Pole position.":r>=.7?"Podium finish.":r>=.5?"In the points.":"Every miss is on your list now. That's how you learn it.";
+  return `<div class="hero">${S.mode==="parts"||S.mode==="mix"?`<div class="pic">${car()}</div><p class="cap wrap" style="margin:0 auto">${built()} of ${PARTS.length} parts on the car</p>`:`<div class="wrap" style="height:14px"></div>`}</div>
+  <main class="wrap"><div class="big"><div class="n">${S.score}/${n}</div><h2>${h}</h2><p class="soft">${S.pts} points${S.newBest?" · new best!":""} · ${D.streak} day streak</p></div>
+  ${wins.map(w=>`<div class="win">${w}</div>`).join("")}
+  ${S.wrong.length?`<button class="btn" data-do="redo">Redo just these ${S.wrong.length}</button>`:""}
+  <button class="btn${S.wrong.length?" alt":""}" data-do="again">${S.mode==="miss"&&!D.miss.length?"All misses cleared":"New round, same topic"}</button>
+  <button class="btn alt" data-go="home">Back to the garage</button>
+  ${S.wrong.length?`<h3>Your list to review</h3><ul class="list">${S.wrong.map(i=>{const q=S.qs[i],nm=q.id.startsWith("p:")?PM[q.id.slice(2)]:null;return `<li>${nm?nm[6]:q.q}<span>${nm?nm[1]:q.say}</span></li>`}).join("")}</ul>`:""}</main>`}
+};
+const topics=s=>`<h3>Or pick a topic</h3><div class="secs" style="margin-top:0">${Object.keys(TOPICS).filter(t=>TOPICS[t][0]===s).map(t=>{const a=QS[t],d=a.filter(q=>D.ok[q[0]]).length;return `<button class="sec" data-play="${t}"><strong>${TOPICS[t][1]}<span>${d}/${a.length}</span></strong><div class="prog" style="margin-top:8px"><i style="width:${pct(d,a.length)}%"></i></div></button>`}).join("")}</div>`;
+function show(top=true){
+  document.documentElement.style.setProperty("--paint",PAINTS[D.paint][1]);
+  app.innerHTML=V[S.screen]();
+  if(top)scrollTo(0,0);
+  const n=document.getElementById("next");
+  if(n){n.focus({preventScroll:true});n.scrollIntoView({block:"nearest"})}
+}
+
+// ---------- Backup codes ----------
+function encode(){return "GR1-"+btoa(JSON.stringify(D))}
+function decode(t){try{const m=t.replace(/\s+/g,"").match(/GR1-([A-Za-z0-9+/=]+)/);const d=JSON.parse(atob(m[1]));return d&&d.v===1?clean(d):null}catch(e){return null}}
+let found=null;
+
+// ---------- Playing ----------
+function answer(k){
+  const q=S.qs[S.i];S.picked=k;const isPart=q.id.startsWith("p:"),pid=q.id.slice(2);
+  if(k===q.a){
+    const bonus=S.streak+1>=3?5:0;S.score++;S.streak++;S.pts+=10+bonus;D.pts+=10+bonus;
+    if(!isPart&&TOPICS[QM[q.id][0]][0]==="fix")D.rk+=10+bonus;
+    D.miss=D.miss.filter(i=>i!==q.id);
+    S.msg=YES[Math.floor(Math.random()*YES.length)]+(bonus?` ${S.streak} in a row, +5 bonus.`:"");
+    if(isPart){const was=D.parts[pid]||0;D.parts[pid]=Math.min(2,was+1);if(was===0)S.msg+=" Part is on the car.";else if(was===1)S.msg+=" Part finished."}
+    else D.ok[q.id]=(D.ok[q.id]||0)+1;
+  }else{S.streak=0;S.wrong.push(S.i);if(!D.miss.includes(q.id))D.miss.push(q.id);S.msg=NO[Math.floor(Math.random()*NO.length)]}
+  store();show(false);
+}
+function finish(){
+  const w=[],l=level(),r=rank(),f=S.from;
+  D.rounds++;S.newBest=S.pts>D.best;if(S.newBest)D.best=S.pts;
+  if(l>f.lv){const c=PAINTS.filter(p=>p[2]>f.lv&&p[2]<=l).map(p=>p[0].toLowerCase());w.push(`Level ${l}!${c.length?` New paint: ${c.join(", ")}.`:""}`)}
+  if(r>f.rk)w.push(`Promoted to ${RANKS[r][0]}.`);
+  if(painted()===PARTS.length&&f.painted<PARTS.length)w.push("Build complete. You finished the whole car.");
+  else if(built()>f.built)w.push(`${built()-f.built} new part${built()-f.built===1?"":"s"} on the car.`);
+  const m=countDay();if(m)w.push(m);
+  S.wins=w;S.screen="end";store();show();
+}
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-part]"),b=e.target.closest("button");
+  if(g&&(S.screen==="parts"||S.screen==="home")){
+    const v=S.view||(S.screen==="home"?"all":S.view);S={screen:"parts",part:g.dataset.part,view:v,keep:S.keep};return show();
+  }
+  if(!b||b.disabled)return;const d=b.dataset;
+  if(d.play)return start(d.play);
+  if(d.go){S={screen:d.go,keep:S.keep};return show()}
+  if(d.view){S.view=d.view;return show(false)}
+  if(d.paint){D.paint=+d.paint;store();return show(false)}
+  if(d.k!==undefined&&S.screen==="play"&&S.picked===null)return answer(+d.k);
+  if(b.id==="next"){S.i++;S.picked=null;if(S.i>=S.qs.length)return finish();store();return show()}
+  if(d.do==="quit"){
+    if(S.picked!==null){S.i++;S.picked=null;if(S.i>=S.qs.length)return finish()}
+    S={screen:"home",keep:S};store();return show();
+  }
+  if(d.do==="resume"){S=S.keep;return show()}
+  if(d.do==="redo")return start(S.mode,shuffle([...new Set(S.wrong.map(i=>S.qs[i].id))]));
+  if(d.do==="again"){if(S.mode==="miss"&&!D.miss.length){S={screen:"home"};return show()}return start(S.mode)}
+  if(d.do==="copy"){
+    const t=document.getElementById("code"),ok=()=>{b.textContent="Copied. Now text it to yourself."},no=()=>{t.focus();t.select();b.textContent="Press and hold the code to copy it"};
+    try{navigator.clipboard.writeText(t.value).then(ok,no)}catch(x){no()}return;
+  }
+  if(d.do==="check"){
+    found=decode(document.getElementById("paste").value);
+    document.getElementById("res").innerHTML=found?`<p class="info" style="margin-top:12px">Found level ${level(found.pts)} with ${found.pts} points. Restoring replaces what's on this phone (level ${level()}, ${D.pts} points).</p><button class="btn" data-do="restore">Replace with this save</button>`:`<p class="info" style="margin-top:12px">That code didn't work. Copy the whole thing, starting with GR1.</p>`;return;
+  }
+  if(d.do==="restore"&&found){D=found;found=null;S={screen:"home"};store();return show()}
+});
+// ---------- Start: reopen where he left off ----------
+const good=s=>s&&s.screen==="play"&&Array.isArray(s.qs)&&s.qs.length>0&&s.i<s.qs.length&&s.qs.every(q=>q&&known(q.id));
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({S,D}));
+const boot=d=>{
+  if(d&&d.D&&d.S&&V[d.S.screen]){D=clean(d.D);S=d.S}
+  else{const c=read(KEY+"cur");if(good(c)){if(c.picked!==null){c.i++;c.picked=null}S={screen:"home",keep:c.i<c.qs.length?c:undefined};
+    if(c.i>=c.qs.length){S=c;return finish()}}}
+  store();show();
+};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
